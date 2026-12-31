@@ -360,7 +360,8 @@ const solvedCount=(from='0',to='9')=>all('solved').filter(x=>x.date>=from&&x.dat
 function activeDays(){const a=new Set(doneTasks().map(t=>t.doneOn||t.date));all('solved').forEach(x=>a.add(x.date));all('days').forEach(d=>d.journal&&a.add(d.id));return a}
 const neutral=d=>{const i=dayInfo(d,ctx());return ['vacation','tired','exam','pre','gap'].includes(i.type)};
 const fullDays=()=>all('days').filter(d=>d.full);
-const streaks=()=>streak(new Set(fullDays().map(d=>d.id)),neutral,today(),!!cfg().forgive);
+const restDays=()=>all('days').filter(d=>d.type==='tired'&&d.id<=today());
+const streaks=()=>streak(new Set([...fullDays(),...restDays()].map(d=>d.id)),neutral,today(),!!cfg().forgive);
 const PRICE={bow:0,flowers:40,party:30,glasses:35,scarf:45,phones:60,crown:120,wings:150};
 const ACC={bow:'Bow',flowers:'Flower crown',party:'Party hat',glasses:'Glasses',scarf:'Scarf',phones:'Headphones',crown:'Crown',wings:'Fairy wings'};
 function badges(){
@@ -675,7 +676,7 @@ function hero(){
   const tile=(v,l)=>h('div',{class:'tile'},h('b',{},v),h('small',{},l));
   return h('section',{class:'card wide hero'},h('div',{class:'petals','aria-hidden':'true'},['🌸','✨','🌷','💜','🌼','✨'].map((p,i)=>{const e=h('i',{},p);e.style.left=8+i*16+'%';e.style.animationDelay=i*-2.3+'s';return e})),
     ring(st.total?st.done/st.total:0,st.done+'/'+st.total,'today'),
-    h('div',{class:'grow'},h('h2',{},st.free?'Free day. Rest well.':st.full?'Streak secured. So proud of you!':`${st.left.length} to go for your streak`),
+    h('div',{class:'grow'},h('h2',{},st.free?((S.days[t]||{}).type==='tired'?'Rest day. Your streak still counts.':'Free day. Rest well.'):st.full?'Streak secured. So proud of you!':`${st.left.length} to go for your streak`),
       !st.free&&!st.full&&h('div',{class:'mut'},'Next: '+st.left.slice(0,3).join(' · ')),
       h('div',{class:'tiles'},!c.calm&&tile('🔥 '+run.cur,'day streak'),!c.calm&&tile('🏆 '+run.best,'best'),tile('🪙 '+coins(),'coins'))),
     !c.calm&&c.place!=='buddy'&&h('div',{class:'heropet'},drawPet()));
